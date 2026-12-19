@@ -73,9 +73,20 @@ UserSchema.methods.generateAccessToken = function(){
         username:this.username,
         fullName : this.fullName
     },
-    process.env.ACCESS_TOKEN-SECRET,
+    process.env.ACCESS_TOKEN_SECRET,
     {
-        expireIn:process.env.ACCESS_TOKEN_EXPIRY
+        expiresIn:process.env.ACCESS_TOKEN_EXPIRY
+    }
+)
+}
+
+UserSchema.methods.generateRefrershToken= function(){
+    return jwt.sign({
+        _id : this._id
+    },
+    process.env.REFRESH_TOKEN_SECRET,
+    {
+        expiresIn:process.env.REFRESH_TOKEN_EXPIRY
     }
 )
 }
