@@ -13,7 +13,7 @@ import {v2 as cloudinary } from "cloudinary";
         try{
             if(!localFilePath) return null;
             /// upload the file on cloudinary 
-           const reponse = await cloudinary.uploader.upload(localFilePath,{
+           const response = await cloudinary.uploader.upload(localFilePath,{
                 resource_type:"auto"
             })
 
