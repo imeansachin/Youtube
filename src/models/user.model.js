@@ -19,7 +19,7 @@ const userSchema = new mongoose.Schema(
             trim:true,
             lowercase:true
         },
-        fullname: {
+        fullName: {
             type:String,
             required:true,
             trim:true,
@@ -31,7 +31,7 @@ const userSchema = new mongoose.Schema(
             required:true
             
         },
-        converImage: {
+        coverImage: {
             type:String,
         },
         WatchHistory:[
@@ -54,11 +54,11 @@ const userSchema = new mongoose.Schema(
 });
 
 // when password is saved or mmodified then this function run that just convert the plain text password into hash .
-userSchema.pre("save",async function(next){
-    if(!this.isModified("password"))return next();
+userSchema.pre("save",async function(){
+    if(!this.isModified("password"))return ;
 
-    this.password=bcrypt.hash(this.password,10);
-    next();
+    this.password=await bcrypt.hash(this.password,10);
+
 })
 
 // this function use this compare hash password which is store in database and the password which is given by user currently

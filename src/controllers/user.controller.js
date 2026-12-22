@@ -8,8 +8,7 @@ const registerUser = asyncHandler(async (req,res) => {
     /// get user details from frontEnd
 
     const {fullName,username,email,password} = req.body
-    console.log("email: ", email);
-    console.log("fullName:",fullName)
+    
 
     /// empty validation check that filed is empty or not .............
     // if(fullName == ""){
@@ -33,10 +32,13 @@ const registerUser = asyncHandler(async (req,res) => {
     }
   
     /// check if user is exists or not .... so first import user
-    const existedUser  = User.findOne({
+
+    const existedUser  = await User.findOne({
         $or: [{username},{email}]
 
     })
+
+
     if(existedUser){
         throw new ApiError(409,"user with same username and email is already exist");
     }
@@ -45,7 +47,7 @@ const registerUser = asyncHandler(async (req,res) => {
 
     const avatarLocalPath = req.files?.avatar[0]?.path; 
 
-    const coverImageLocalPath = req.files?.coverImage[0]?.path;
+    const coverImageLocalPath = req.files?.coverImage?.[0]?.path;
 
 
     // check avatar
@@ -55,7 +57,7 @@ const registerUser = asyncHandler(async (req,res) => {
     
     /// now upload file to cloudinary 
     const avatar = await uploadOnCloudinary(avatarLocalPath);
-    const converImage = await uploadOnCloudinary(coverImageLocalPath)
+    const coverImage = await uploadOnCloudinary(coverImageLocalPath)
 
     if(!avatar){
         throw new ApiError(400,"Avatar is required")
@@ -69,7 +71,7 @@ const registerUser = asyncHandler(async (req,res) => {
         password,
         email,
         avatar:avatar.url,
-        coverImage: converImage?.url || ""
+        coverImage: coverImage?.url || ""
     })
 
     ///remove password and refresh token field from response ....
@@ -82,14 +84,12 @@ const registerUser = asyncHandler(async (req,res) => {
     throw new ApiError(500,"something went wrong while register user")
   }
 
-  return res.send(200).json(
+  return res.status(200).json(
     new ApiResponse(200,createdUser,"user registred successfully")
   )
 
 
 })
-
-
 
 
 

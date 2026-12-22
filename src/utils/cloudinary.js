@@ -1,5 +1,5 @@
 import {v2 as cloudinary } from "cloudinary";
-
+import fs from "fs";
 
  // Configuration
     cloudinary.config({ 
@@ -9,7 +9,7 @@ import {v2 as cloudinary } from "cloudinary";
     }); 
 
 
-    const uploadOnCloudinary = aync (localFilePath)=>{
+    const uploadOnCloudinary = async (localFilePath)=>{
         try{
             if(!localFilePath) return null;
             /// upload the file on cloudinary 
@@ -18,7 +18,8 @@ import {v2 as cloudinary } from "cloudinary";
             })
 
             //file has been uploaded successful
-            console.log("file has benn uploded on cloudinary succcessfully",response.url);
+           
+            fs.unlinkSync(localFilePath)
             return response;
 
         }
