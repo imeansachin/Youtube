@@ -20,11 +20,6 @@ app.use(cookieParser());
 
 /// Routes
 
-app.get("/test", (req, res) => {
-    console.log("TEST ROUTE WORKING");
-    res.send("Backend is working!");
-});
-
 import userRouter from "./routes/user.routes.js";
 
 
