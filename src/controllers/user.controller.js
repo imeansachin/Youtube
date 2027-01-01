@@ -257,11 +257,15 @@ const changeCurrentPassword = asyncHandler(async(req,res)=>{
     user.password = newPassword 
     await user.save({validateBeforeSave:false})
 
-    return res.status(200).json(new ApiResponse(200,{},"password changes successfully"))
+    return res
+    .status(200)
+    .json(new ApiResponse(200,{},"password changes successfully"))
 })
 
 const getCurrentUser = asyncHandler(async(req,res)=>{
-    return res.status(200).json(200,req.user,"current user fetch successfully")
+    return res
+    .status(200)
+    .json(new ApiResponse(200,req.user,"current user fetch successfully"))
 })
 
 const updateAccountDetails = asyncHandler(async(req,res)=>{
@@ -286,6 +290,7 @@ const updateAccountDetails = asyncHandler(async(req,res)=>{
 
 const updateUserAvatar = asyncHandler(async(req,res)=>
     {
+
        const avatarLocalPath =  req.file?.path
         
        if(!avatarLocalPath){
@@ -300,6 +305,7 @@ const updateUserAvatar = asyncHandler(async(req,res)=>
 
       const user = await User.findByIdAndUpdate(
         req.user?._id,
+        
         {
             $set:{
                 avatar : avatar.url
@@ -307,6 +313,9 @@ const updateUserAvatar = asyncHandler(async(req,res)=>
         },
         {new:true}
       ).select("-password")
+
+      
+      
 
        return res
       .status(200)
@@ -350,6 +359,79 @@ const updateUserCoverImage = asyncHandler(async(req,res)=>
 
 })
 
+const getUserChannelProfile = asyncHandler(async(req,res)=>{
+    const {username} = req.params
+
+    if(!username?.trim()){
+        throw ApiError(400,"username is missing")
+    }
+
+    const channel = await User.aggregate([
+        {
+            $match:{
+                username: username?.toLowerCase()
+            }
+        },
+        {
+            $lookup:{
+                from:"Subscription",
+                localField:"_id",
+                foreignField:"channel",
+                as:"subscribers"
+            }
+        },
+        {
+            $lookup:{
+                from:"Subscription",
+                localField:"_id",
+                foreignField:"subscriber",
+                as:"subscribedTo"
+            }
+        },
+        {
+            $addFields:{
+                subscribersCount:{
+                    $size:"$subscribers"
+                },
+                channelSubscribedToCount:{
+                    $size:"subscribedTo"
+                },
+                isSubscribed:{
+                    $cond:{
+                        if:{$in:[req.user?._id,"$subscribers.subsciber"]},
+                        then:true,
+                        else:false
+                    }
+                }
+            }
+        },
+        {
+            $project:{
+                fullName:1,
+                username:1 ,
+                subscribersCount:1 ,
+                channelSubscribedToCount:1 ,
+                isSubscribed:1,
+                avatar:1,
+                coverImage:1,
+                email:1
+
+
+
+            }
+
+        }
+    ])
+    if(!channel?.length){
+        throw new ApiError(404,"channerl does not exist");
+    }
+
+    return res
+    .status(200)
+    .json(
+        new ApiResponse(200,channel[0],"user channel fetched successfully")
+    )
+})
 export {
     registerUser,
     logInUser,
@@ -359,7 +441,8 @@ export {
     getCurrentUser,
     updateAccountDetails,
     updateUserAvatar,
-    updateUserCoverImage
+    updateUserCoverImage,
+    getUserChannelProfile
 
 } 
 
